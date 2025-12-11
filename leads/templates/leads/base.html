@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoho Lead Sync | Elevate Now</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'leads/css/style.css' %}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="{% url 'lead_list' %}" class="logo">
+                    <span>⚡</span> Elevate Now
+                </a>
+                <div>
+                    <a href="{% url 'lead_create' %}" class="btn btn-primary">Add Lead</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+        <div class="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px;">
+            {% for message in messages %}
+            <div class="toast toast-{{ message.tags }}" style="min-width: 300px; padding: 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; justify-content: space-between; align-items: flex-start; animation: slideIn 0.3s ease-out;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    {% if message.tags == 'success' %}
+                        <span style="color: #166534;">✓</span>
+                    {% elif message.tags == 'error' %}
+                        <span style="color: #991b1b;">✕</span>
+                    {% endif %}
+                    <span style="font-size: 0.875rem; font-weight: 500;">{{ message }}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; color: inherit; opacity: 0.5; padding: 0;">✕</button>
+            </div>
+            {% endfor %}
+        </div>
+        <script>
+            // Auto dismiss toasts after 3 seconds
+            setTimeout(() => {
+                const toasts = document.querySelectorAll('.toast');
+                toasts.forEach(toast => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(100%)';
+                    toast.style.transition = 'all 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                });
+            }, 3000);
+        </script>
+        <style>
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            .toast-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+            .toast-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+            .toast-info { background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; }
+        </style>
+    {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer style="margin-top: 4rem; padding: 2rem 0; text-align: center; color: var(--secondary-color); font-size: 0.875rem;">
+        <p>&copy; 2025 Elevate Now. Zoho Sync System.</p>
+    </footer>
+</body>
+</html>

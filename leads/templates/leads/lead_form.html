@@ -1,0 +1,29 @@
+{% extends 'leads/base.html' %}
+
+{% block content %}
+<div class="form-card card">
+    <div style="margin-bottom: 24px;">
+        <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{% if lead %}Edit Lead: {{ lead.first_name }}{% else %}Add New Lead{% endif %}</h2>
+        <p style="color: var(--secondary); font-size: 0.875rem; margin-top: 4px;">{% if lead %}Update lead details.{% else %}Enter details to create a lead locally.{% endif %}</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div style="margin-bottom: 16px;">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <div style="color: var(--lost-text); font-size: 0.75rem; margin-top: 4px;">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 12px; margin-top: 32px;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Save Lead</button>
+            <a href="{% url 'lead_list' %}" class="btn btn-ghost" style="flex: 1;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

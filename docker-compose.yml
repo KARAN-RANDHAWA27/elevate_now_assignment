@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: zoho_sync
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./zoho_sync:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=db
+      - DB_NAME=zoho_sync
+      - DB_USER=root
+      - DB_PASSWORD=root
+      - REDIS_URL=redis://redis:6379/0
+      # Pass Zoho Creds dynamically or via .env file
+    env_file:
+      - ./zoho_sync/.env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  celery:
+    build: .
+    command: celery -A zoho_sync worker -l info
+    volumes:
+      - ./zoho_sync:/app
+    environment:
+      - DB_HOST=db
+      - DB_NAME=zoho_sync
+      - DB_USER=root
+      - DB_PASSWORD=root
+      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - ./zoho_sync/.env
+    depends_on:
+      - db
+      - redis
+
+volumes:
+  mysql_data:

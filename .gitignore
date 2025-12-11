@@ -1,0 +1,30 @@
+# Python / Django
+*.pyc
+__pycache__/
+db.sqlite3
+*.log
+
+# Environment
+.env
+venv/
+env/
+
+# Editor
+.vscode/
+.idea/
+
+# Custom
+get_token.py
+
+# Migrations (Exclude generated files, keep module init)
+*/migrations/*.py
+!*/migrations/__init__.py
+
+# OS / System
+.DS_Store
+Thumbs.db
+
+# Celery / Redis
+celerybeat-schedule
+celerybeat.pid
+dump.rdb
